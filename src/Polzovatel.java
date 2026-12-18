@@ -1,17 +1,10 @@
 import java.util.Random;
 
-/** Один пользователь, который в своём потоке выбирает места и пробует оплатить бронь. */
 public class Polzovatel extends Thread {
     private final Zal z;
     private final int p;
     private final int n;
 
-    /**
-     * Создаёт поток пользователя.
-     * @param z общий зал
-     * @param p номер пользователя
-     * @param n количество попыток
-     */
     public Polzovatel(Zal z, int p, int n) {
         super("user-" + p);
         this.z = z;
@@ -19,7 +12,6 @@ public class Polzovatel extends Thread {
         this.n = n;
     }
 
-    /** Выбирает случайный ряд и от одного до трёх соседних мест, затем моделирует оплату. */
     @Override
     public void run() {
         Random a = new Random();

@@ -1,11 +1,6 @@
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 
-/**
- * Хранит места зала и временные брони. Доступ к изменяемым данным защищён synchronized.
- * В массиве 0 означает свободное место, отрицательный номер — бронь,
- * положительный номер — оплаченный билет.
- */
 public class Zal {
     private final int r;
     private final int m;
@@ -19,13 +14,6 @@ public class Zal {
     private long opl;
     private long otmena;
 
-    /**
-     * Создаёт пустой зал.
-     * @param r количество рядов от 1 до 100
-     * @param m количество мест в ряду от 1 до 100
-     * @param t время брони в миллисекундах от 50 до 60000
-     * @throws IllegalArgumentException если параметры выходят за допустимые границы
-     */
     public Zal(int r, int m, long t) {
         if (r < 1 || r > 100 || m < 1 || m > 100 || t < 50 || t > 60000) {
             throw new IllegalArgumentException("Ряды и места: 1–100. Время брони: 50–60000 мс.");
@@ -36,24 +24,12 @@ public class Zal {
         mas = new long[r][m];
     }
 
-    /** @return количество рядов */
     public int getR() { return r; }
 
-    /** @return количество мест в ряду */
     public int getM() { return m; }
 
-    /** @return время брони в миллисекундах */
     public long getT() { return t; }
 
-    /**
-     * Ищет первый свободный блок нужной длины в выбранном ряду.
-     * Места занимаются сразу всем блоком или не занимаются вообще.
-     * @param p номер пользователя, положительное число
-     * @param r номер ряда, начиная с единицы
-     * @param n количество соседних мест
-     * @return новая бронь или null, если подходящего блока нет
-     * @throws IllegalArgumentException если пользователь, ряд или количество мест неверны
-     */
     public synchronized Bron bron(int p, int r, int n) {
         if (p < 1 || r < 1 || r > this.r || n < 1 || n > m) {
             throw new IllegalArgumentException("Неверные параметры бронирования.");
@@ -81,11 +57,6 @@ public class Zal {
         return null;
     }
 
-    /**
-     * Подтверждает оплату действующей брони. Повторная или просроченная оплата отклоняется.
-     * @param b бронь, ранее полученная от этого зала
-     * @return true, если все места брони проданы; иначе false
-     */
     public synchronized boolean oplata(Bron b) {
         proverit();
         if (b == null) return false;
@@ -104,7 +75,6 @@ public class Zal {
         return true;
     }
 
-    /** Освобождает все места, срок временной брони которых уже истёк. */
     public synchronized void proverit() {
         long t = System.nanoTime();
         boolean est = false;
@@ -124,19 +94,10 @@ public class Zal {
         if (est) notifyAll();
     }
 
-    /**
-     * Ждёт оплаты или отмены оставшихся броней, освобождая монитор на время ожидания.
-     * Вызывается после завершения всех пользователей.
-     * @throws InterruptedException если ожидание прервано
-     */
     public synchronized void zhdat() throws InterruptedException {
         while (!spis.isEmpty()) wait();
     }
 
-    /**
-     * Формирует состояние мест и статистику. Сам метод не меняет брони.
-     * @return отчёт с числом попыток, оплат, отказов и отмен
-     */
     public synchronized String otchet() {
         StringBuilder s = new StringBuilder();
         s.append("\nЗал: С — свободно, Б — бронь, П — продано.\nРяд/место");
